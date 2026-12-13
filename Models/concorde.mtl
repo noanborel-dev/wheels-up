@@ -1,0 +1,19 @@
+newmtl m0
+Kd 1.000 1.000 1.000
+map_Kd concorde.png
+
+newmtl m1
+Kd 1.000 1.000 1.000
+map_Kd concorde-window.png
+
+newmtl m2
+Kd 1.000 1.000 1.000
+map_Kd concorde.png
+
+newmtl m3
+Kd 1.000 1.000 1.000
+map_Kd concorde-cockpit-textures.png
+
+newmtl m4
+Kd 0.000 0.000 0.000
+

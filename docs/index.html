@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wheels Up</title>
+<meta name="claude:search" content="Landing page for Wheels Up, a free and open source focus timer for the Mac where every work block is a flight. Five aircraft take turns over real satellite ground, a flight planner you can try in the page, the app's real screens, sounds, the logbook and the download.">
+<meta name="description" content="A free, open source focus timer for the Mac. Every block of work is a flight that lasts exactly as long as the work.">
+<style>
+:root{--ink:#f5f6f8;--dim:rgba(245,246,248,.62);--faint:rgba(245,246,248,.34);--line:rgba(255,255,255,.14);--night:#05070b;--panel:rgba(255,255,255,.07);--ease:cubic-bezier(.22,.8,.24,1)}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;background:var(--night)}
+body{font-family:-apple-system,"SF Pro Display","SF Pro Text",system-ui,"Helvetica Neue",sans-serif;color:var(--ink);background:var(--night);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:12px}
+.num{font-variant-numeric:tabular-nums}
+
+/* glass */
+.glass{background:var(--panel);border:1px solid var(--line);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 18px 50px rgba(0,0,0,.35)}
+.pill{display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 26px;border-radius:999px;font-weight:650;font-size:17px;transition:transform .18s var(--ease),background .18s}
+.pill:active{transform:scale(.96)}
+.pill.solid{background:#fff;color:#0a0c10}
+.pill.solid:hover{background:#e9ecf1}
+.pill.clear:hover{background:rgba(255,255,255,.14)}
+
+nav{position:fixed;z-index:50;top:14px;left:50%;transform:translateX(-50%);width:min(1120px,calc(100% - 28px));height:54px;border-radius:999px;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 22px}
+nav b{font-size:17px;letter-spacing:-.2px}
+nav .links{display:flex;align-items:center;gap:26px;font-size:15px;font-weight:550;color:var(--dim)}
+nav .links a:hover{color:#fff}
+nav .get{height:38px;padding:0 18px;font-size:15px;color:#0a0c10}
+
+section{position:relative;min-height:100svh;display:flex;align-items:center}
+.wrap{width:min(1120px,calc(100% - 48px));margin:0 auto}
+h1{font-size:clamp(46px,6.6vw,96px);line-height:.96;letter-spacing:-.04em;font-weight:750}
+h2{font-size:clamp(34px,4.6vw,64px);line-height:1.02;letter-spacing:-.035em;font-weight:720}
+.lede{font-size:clamp(18px,1.6vw,22px);line-height:1.4;color:var(--dim);font-weight:500;max-width:30em}
+
+/* 1. the hero: real ground under whichever plane is up */
+.hero{overflow:hidden;align-items:flex-end;padding-bottom:clamp(96px,13vh,150px)}
+.ground{position:absolute;inset:-4% 0 auto 0;height:260%;background:url(img/ground.jpg) center/cover;animation:slide 90s linear infinite;will-change:transform}
+@keyframes slide{from{transform:translate3d(0,-58%,0)}to{transform:translate3d(0,0,0)}}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,11,.55),rgba(5,7,11,0) 28%,rgba(5,7,11,0) 46%,rgba(5,7,11,.92));pointer-events:none}
+.hangar{position:absolute;left:71%;top:45%;width:min(82vh,56vw,820px);aspect-ratio:1;transform:translate(-50%,-50%);animation:bob 7s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translate(-50%,-50%) rotate(-.6deg)}50%{transform:translate(-50.6%,-51%) rotate(.6deg)}}
+.hangar img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transform:translateY(16%) scale(.94);transition:opacity .9s var(--ease),transform 1.4s var(--ease);filter:drop-shadow(0 30px 40px rgba(0,0,0,.35))}
+.hangar img.on{opacity:1;transform:none}
+.hangar img.off{opacity:0;transform:translateY(-22%) scale(1.03)}
+.hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1fr auto;align-items:end;gap:32px}
+.hero .lede{margin:18px 0 28px;color:rgba(245,246,248,.8)}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.hud{text-align:right}
+.hud .big{font-size:clamp(34px,4.4vw,60px);font-weight:720;letter-spacing:-.03em;line-height:1}
+.hud .small{font-size:17px;font-weight:600;color:var(--dim);margin-top:6px}
+.fleet{position:absolute;z-index:3;left:50%;bottom:26px;transform:translateX(-50%);display:flex;gap:4px;padding:5px;border-radius:999px;max-width:calc(100% - 20px);overflow-x:auto;scrollbar-width:none}
+.fleet::-webkit-scrollbar{display:none}
+.fleet button{position:relative;flex:none;white-space:nowrap;height:38px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:620;color:var(--dim);overflow:hidden;transition:color .2s}
+.fleet button.on{color:#fff;background:rgba(255,255,255,.12)}
+.fleet button i{position:absolute;left:0;bottom:0;height:2px;width:0;background:#fff}
+.fleet button.on i{animation:fill var(--turn,7s) linear forwards}
+@keyframes fill{to{width:100%}}
+
+/* 2. the sentence that fills in as you scroll */
+.say{min-height:230svh;align-items:flex-start}
+.say .wrap{position:sticky;top:0;height:100svh;display:flex;align-items:center}
+.say p{font-size:clamp(34px,5.4vw,78px);line-height:1.04;letter-spacing:-.04em;font-weight:720;max-width:16em}
+.say span{color:rgba(245,246,248,.16);filter:blur(5px);transition:color .5s,filter .5s}
+.say span.lit{color:var(--ink);filter:none}
+
+/* 3. the planner you can play with */
+.try{padding:110px 0}
+.try .head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:34px}
+.desk{border-radius:34px;padding:clamp(18px,2.6vw,34px);overflow:hidden;position:relative;min-height:560px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.label{font-size:14px;font-weight:650;color:var(--faint);width:74px;flex:none}
+.chip{height:42px;padding:0 15px;border-radius:999px;border:1px solid var(--line);font-size:15px;font-weight:620;color:var(--dim);transition:all .16s var(--ease)}
+.chip:hover{color:#fff;border-color:rgba(255,255,255,.3)}
+.chip.on{background:#fff;color:#0a0c10;border-color:#fff}
+.top{display:grid;grid-template-columns:minmax(0,1fr) min(300px,34%);gap:24px;align-items:center}
+#ring{width:100%;overflow:visible}
+#ring .edge{fill:rgba(255,255,255,.04);stroke:rgba(255,255,255,.55);stroke-width:1.5;stroke-dasharray:3 6}
+#ring .port{fill:rgba(255,255,255,.34);cursor:pointer;transition:r .2s,fill .2s}
+#ring .port.in{fill:#fff}
+#ring .port.out{fill:rgba(255,255,255,.14)}
+#ring .way{stroke:#fff;stroke-width:2;stroke-linecap:round;transition:all .35s var(--ease)}
+#ring text{fill:#fff;font-size:13px;font-weight:700}
+#ring .home{fill:var(--night);stroke:#fff;stroke-width:2.5}
+.reach{margin:26px 0 16px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.reach b{font-size:clamp(40px,5.4vw,72px);letter-spacing:-.04em;font-weight:740;line-height:1}
+.reach span{font-size:18px;color:var(--dim);font-weight:550}
+.cards{display:flex;gap:12px;overflow-x:auto;padding:6px 2px 14px;scroll-snap-type:x proximity;scrollbar-width:none}
+.cards::-webkit-scrollbar{display:none}
+.card{flex:none;width:196px;height:128px;border-radius:22px;border:1px solid var(--line);background:rgba(10,12,16,.6);padding:16px;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;scroll-snap-align:start;transition:transform .2s var(--ease),border-color .2s,background .2s;animation:rise .45s var(--ease) backwards}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+.card:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.4)}
+.card.on{border-color:#fff;background:rgba(255,255,255,.1)}
+.card b{font-size:28px;font-weight:740;letter-spacing:-.02em}
+.card em{font-style:normal;font-size:16px;font-weight:650}
+.card small{font-size:14px;color:var(--dim);font-weight:560}
+.go{margin-top:10px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.go .hint{color:var(--faint);font-size:15px;font-weight:550}
+/* the pass and the flight take over the desk */
+.stage{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:26px;background:rgba(5,7,11,.9);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);padding:24px;text-align:center}
+.stage.on{display:flex;animation:fade .3s}
+@keyframes fade{from{opacity:0}}
+.pass{width:min(520px,100%);background:#f4f1ea;color:#14161a;border-radius:22px;display:grid;grid-template-columns:1fr 132px;text-align:left;box-shadow:0 30px 80px rgba(0,0,0,.55);animation:print .7s var(--ease)}
+@keyframes print{from{transform:translateY(60px) rotate(-3deg);opacity:0}}
+.pass>div{padding:22px}
+.pass .stub{border-left:2px dashed rgba(20,22,26,.25);display:flex;flex-direction:column;justify-content:space-between}
+.pass .codes{display:flex;align-items:center;gap:12px;font-size:44px;font-weight:760;letter-spacing:-.03em;line-height:1}
+.pass .codes svg{flex:1;height:14px;opacity:.5}
+.pass dl{display:grid;grid-template-columns:repeat(3,auto);gap:4px 22px;margin-top:18px}
+.pass dt{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.5}
+.pass dd{margin:0;font-size:16px;font-weight:680;grid-row:2}
+.pass .bars{height:46px;background:repeating-linear-gradient(90deg,#14161a 0 3px,transparent 3px 5px,#14161a 5px 6px,transparent 6px 10px)}
+.pass.torn .stub{animation:tear .6s var(--ease) forwards}
+@keyframes tear{to{transform:translate(40px,30px) rotate(14deg);opacity:0}}
+.dark{background:#14161a!important;color:#fff!important}
+.sky{width:min(760px,100%)}
+.sky svg{width:100%;height:auto;overflow:visible}
+.sky .left{font-size:clamp(54px,9vw,112px);font-weight:760;letter-spacing:-.05em;line-height:1}
+.sky .togo{font-size:19px;color:var(--dim);font-weight:600;margin-top:4px}
+.sky .note{color:var(--faint);font-size:14px;font-weight:550;margin-top:14px}
+.done h3{font-size:clamp(36px,5vw,64px);letter-spacing:-.04em;line-height:1}
+.done p{color:var(--dim);font-size:19px;font-weight:550;margin:12px 0 24px}
+
+/* 4. the real screens */
+.tour{padding:110px 0;flex-direction:column;justify-content:center}
+.tour .grid{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:34px;align-items:center;margin-top:38px}
+.mac{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#0b0d11;box-shadow:0 50px 120px rgba(0,0,0,.6)}
+.mac .bar{height:34px;display:flex;align-items:center;gap:7px;padding:0 13px;background:#14171c}
+.mac .bar i{width:11px;height:11px;border-radius:50%;background:#3a3f47}
+.mac .screens{position:relative;aspect-ratio:16/10}
+.mac .screens>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s var(--ease)}
+.mac .screens>img.on{opacity:1;animation:drift 5.6s linear forwards}
+.live{overflow:hidden}.live.on{opacity:1}
+.live .g{position:absolute;inset:0 0 auto 0;height:300%;background:url(img/ground.jpg) center/cover;animation:slide 40s linear infinite}
+.live .p{position:absolute;left:50%;top:46%;width:34%;transform:translate(-50%,-50%);filter:drop-shadow(0 18px 22px rgba(0,0,0,.4));animation:sway 6s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:translate(-50%,-50%) rotate(-1deg)}50%{transform:translate(-50.5%,-51%) rotate(1deg)}}
+.live .h{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);padding:1.6% 3.4%;border-radius:999px;text-align:center;white-space:nowrap}
+.live .h b{display:block;font-size:clamp(20px,3.4vw,46px);font-weight:740;letter-spacing:-.03em;line-height:1}
+.live .h span{font-size:clamp(11px,1.2vw,16px);font-weight:600;color:var(--dim)}
+@keyframes drift{from{transform:scale(1)}to{transform:scale(1.07)}}
+.film{max-width:min(1160px,max(520px,calc((100svh - 330px) * 1.6)));margin:34px auto 0}
+.cap{text-align:center;margin-top:30px}
+.cap b{display:block;font-size:clamp(26px,3vw,40px);font-weight:740;letter-spacing:-.03em}
+.cap span{display:block;color:var(--dim);font-size:19px;font-weight:520;margin-top:6px}
+.ticks{display:flex;gap:8px;justify-content:center;margin-top:22px}
+.ticks button{width:min(64px,15vw);height:20px;position:relative}
+.ticks button::before,.ticks i{content:"";position:absolute;left:0;top:8px;height:4px;border-radius:2px}
+.ticks button::before{right:0;background:rgba(255,255,255,.18)}
+.ticks i{width:0;background:#fff}
+.ticks .past i{width:100%}
+.ticks .on i{animation:fill var(--step) linear forwards}
+@keyframes fill{to{width:100%}}
+.steps{display:flex;flex-direction:column;gap:6px}
+.steps button{text-align:left;padding:14px 16px;border-radius:18px;transition:background .2s;position:relative;overflow:hidden}
+.steps button b{display:block;font-size:19px;font-weight:680;color:var(--dim);transition:color .2s}
+.steps button span{display:block;font-size:15px;line-height:1.35;color:var(--dim);font-weight:500;max-height:0;opacity:0;transition:max-height .4s var(--ease),opacity .3s,margin .3s}
+.steps button.on{background:var(--panel)}
+.steps button.on b{color:#fff}
+.steps button.on span{max-height:90px;opacity:1;margin-top:5px}
+
+/* 5. sound */
+.sound .wrap{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.deck{display:flex;justify-content:center}
+.record{width:min(360px,70vw);aspect-ratio:1;border-radius:50%;position:relative;background:radial-gradient(circle,#c98f48 0 17%,#0b0c0e 17.6% 19%,#15171a 19.4%),#111;box-shadow:0 40px 100px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.08);animation:spin 6s linear infinite;animation-play-state:paused}
+.record::before{content:"";position:absolute;inset:8%;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 3px,rgba(255,255,255,.045) 3px 4px);-webkit-mask:radial-gradient(circle,transparent 24%,#000 25%);mask:radial-gradient(circle,transparent 24%,#000 25%)}
+.record::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,transparent 0 8%,rgba(255,255,255,.16) 12%,transparent 17% 58%,rgba(255,255,255,.1) 62%,transparent 67%)}
+.record.on{animation-play-state:running}
+@keyframes spin{to{transform:rotate(360deg)}}
+.deckwrap{position:relative}
+.play{position:absolute;inset:0;margin:auto;width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:700}
+.sounds{display:flex;gap:8px;margin-top:26px;flex-wrap:wrap}
+
+/* 6. logbook */
+.log .wrap{display:grid;grid-template-columns:1fr 1.15fr;gap:48px;align-items:center}
+.log img{width:100%;border-radius:26px;border:1px solid var(--line);box-shadow:0 40px 110px rgba(0,0,0,.6)}
+.tally{display:flex;gap:28px;margin-top:30px;flex-wrap:wrap}
+.tally b{display:block;font-size:clamp(26px,2.5vw,36px);letter-spacing:-.03em;font-weight:740}
+.tally span{color:var(--dim);font-size:16px;font-weight:560}
+
+/* 7. three facts */
+.facts .wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.fact{border-radius:30px;padding:34px 30px 38px}
+.fact h3{font-size:clamp(30px,3.2vw,44px);letter-spacing:-.035em;font-weight:740;margin-bottom:12px}
+.fact p{color:var(--dim);font-size:18px;line-height:1.42;font-weight:500}
+.fact a{color:#fff;border-bottom:1px solid var(--faint)}
+
+/* 8. the runway */
+.runway{flex-direction:column;justify-content:flex-end;overflow:hidden;text-align:center;background:radial-gradient(120% 60% at 50% 100%,#1a2230 0,#0a0d13 46%,var(--night) 78%)}
+.runway .words{position:relative;z-index:2;margin-bottom:clamp(20px,6vh,70px)}
+.runway h2{font-size:clamp(56px,10vw,150px);letter-spacing:-.05em}
+.runway .lede{margin:14px auto 28px}
+.runway .nose{width:min(1180px,118%);max-width:none;align-self:center;margin:0 0 54px;filter:brightness(.2) contrast(1.15);position:relative;z-index:1}
+.runway::before{content:"";position:absolute;left:50%;bottom:-6%;width:min(1100px,120%);height:44%;transform:translateX(-50%);background:radial-gradient(50% 60% at 50% 70%,rgba(214,228,255,.5),rgba(214,228,255,0) 70%)}
+.runway .lights{position:absolute;left:0;right:0;bottom:50px;height:3px;z-index:2;background:repeating-linear-gradient(90deg,rgba(255,236,170,.9) 0 6px,transparent 6px 64px);filter:blur(.6px);-webkit-mask:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent);mask:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent)}
+footer{position:absolute;z-index:3;left:0;right:0;bottom:14px;font-size:13px;color:var(--faint);font-weight:500}
+footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+
+/* things rise into place as they arrive */
+.in{opacity:0;transform:translateY(34px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.in.seen{opacity:1;transform:none}
+.in.d1{transition-delay:.08s}.in.d2{transition-delay:.16s}.in.d3{transition-delay:.24s}
+
+@media (max-width:860px){
+  nav .links a:not(.get){display:none}
+  .hero .wrap{grid-template-columns:1fr}
+  .hud{text-align:left}
+  .hangar{left:50%;top:25%;width:min(84vw,42vh)}
+  .runway .nose{margin-bottom:84px}
+  .runway .lights{bottom:80px}
+  footer .wrap{justify-content:center;text-align:center}
+  .tour .grid,.sound .wrap,.log .wrap,.facts .wrap{grid-template-columns:1fr}
+  .steps{flex-direction:row;overflow-x:auto;scrollbar-width:none}
+  .steps button{flex:none}
+  .steps button span{display:none}
+  .label{width:100%}
+  .top{grid-template-columns:1fr}
+  #ring{max-width:260px;margin:0 auto}
+  .pass{grid-template-columns:1fr}
+  .pass .stub{display:none}
+  .log .wrap>div:first-child{order:2}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .in{opacity:1;transform:none}
+  .say span{color:var(--ink);filter:none}
+  .hangar{transform:translate(-50%,-50%)}
+  html{scroll-behavior:auto}
+}
+</style>
+<link rel="icon" href="img/icon.png">
+</head>
+<body>
+
+<nav class="glass">
+  <b style="display:flex;align-items:center;gap:9px"><img src="img/icon.png" alt="" width="26" height="26">Wheels Up</b>
+  <div class="links">
+    <a href="#tour">Watch a flight</a>
+    <a href="#log">Logbook</a>
+    <a href="https://github.com/noanborel-dev/wheels-up">GitHub</a>
+    <a class="pill solid get" href="https://github.com/noanborel-dev/wheels-up/releases/latest">Download</a>
+  </div>
+</nav>
+
+<section class="hero" id="top">
+  <div class="ground" aria-hidden="true"></div>
+  <div class="hangar" aria-hidden="true" id="hangar"></div>
+  <div class="wrap">
+    <div>
+      <h1>Your next hour<br>is a flight.</h1>
+      <p class="lede">A focus timer for the Mac. Set the minutes, pick a plane, and work until you land.</p>
+      <div class="cta">
+        <a class="pill solid" href="https://github.com/noanborel-dev/wheels-up/releases/latest">Download for Mac</a>
+        <a class="pill glass clear" href="#tour">Watch a flight</a>
+      </div>
+    </div>
+    <div class="hud" aria-live="off">
+      <div class="big num" id="hudTime">50:00</div>
+      <div class="small num" id="hudKm"></div>
+    </div>
+  </div>
+  <div class="fleet glass" id="fleet" role="tablist" aria-label="Aircraft"></div>
+</section>
+
+<section class="say" id="say">
+  <div class="wrap"><p id="sentence">Wheels Up turns a block of work into a flight. The flight lasts exactly as long as the work. You land somewhere new with the work done.</p></div>
+</section>
+
+<section class="tour" id="tour">
+  <div class="wrap">
+    <h2 class="in" style="text-align:center">One flight, start to finish.</h2>
+    <div class="mac film in d1">
+      <div class="bar"><i></i><i></i><i></i></div>
+      <div class="screens" id="screens">
+        <img class="on" src="img/board.jpg" alt="Departures: the calendar's focus blocks listed as flights over a satellite map" loading="lazy">
+        <img src="img/choose.jpg" alt="Choosing a destination: airports in reach as cards under a globe" loading="lazy">
+        <img src="img/pass.jpg" alt="A boarding pass printed over the departure runway" loading="lazy">
+        <div class="live" role="img" aria-label="In flight: a jet over real terrain with time left and distance to go"><div class="g"></div><img class="p" src="img/plane-global.png" alt=""><div class="h glass"><b class="num" id="liveT">38:12</b><span class="num" id="liveK"></span></div></div>
+        <img src="img/land.jpg" alt="Landed: minutes worked and the city arrived in" loading="lazy">
+      </div>
+    </div>
+    <div class="cap in d2" aria-live="off"><b id="capT"></b><span id="capS"></span></div>
+    <div class="ticks in d2" id="steps" aria-label="Screens"></div>
+  </div>
+</section>
+
+<section class="log" id="log">
+  <div class="wrap">
+    <div>
+      <h2 class="in">Every hour you worked, drawn on the Earth.</h2>
+      <p class="lede in d1" style="margin-top:18px">The logbook keeps each route you have flown. It stays in a file on your Mac.</p>
+      <div class="tally in d2">
+        <div><b class="num" data-to="12956" data-unit=" km">0</b><span>flown</span></div>
+        <div><b class="num" data-to="755" data-time="1">0</b><span>in focus</span></div>
+        <div><b class="num" data-to="8">0</b><span>flights</span></div>
+      </div>
+    </div>
+    <img class="in d1" src="img/logbook.jpg" alt="The logbook: a globe with eight flown routes across Europe and the Atlantic, and totals underneath" loading="lazy">
+  </div>
+</section>
+
+<section class="facts" style="min-height:auto;padding:110px 0">
+  <div class="wrap">
+    <div class="fact glass in"><h3>Free.</h3><p>No price, no trial, no upgrade screen. Download it and fly.</p></div>
+    <div class="fact glass in d1"><h3>Open source.</h3><p>All of the code is on <a href="https://github.com/noanborel-dev/wheels-up">GitHub</a> under the GPL. Read it, change it, build your own.</p></div>
+    <div class="fact glass in d2"><h3>No account.</h3><p>Nothing to sign up for. Your calendar link and your logbook never leave your Mac.</p></div>
+  </div>
+</section>
+
+<section class="runway">
+  <div class="words">
+    <h2 class="in">Wheels up.</h2>
+    <p class="lede in d1">For macOS. Open the download, drag it to Applications, done.</p>
+    <a class="pill solid in d2" href="https://github.com/noanborel-dev/wheels-up/releases/latest">Download for Mac</a>
+  </div>
+  <img class="nose" src="img/nose.png" alt="" loading="lazy">
+  <div class="lights" aria-hidden="true"></div>
+  <footer><div class="wrap"><span>Maps by Apple. Airports from OurAirports.</span><span>Aircraft models from the FlightGear hangar, GPL v2.</span></div></footer>
+</section>
+
+<script>
+const $ = s => document.querySelector(s), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// The fleet, in the order they take the stage. Cruise speeds are the published ones the app uses.
+const FLEET = [
+  {id:'concorde', name:'Concorde', kmh:2150},
+  {id:'global', name:'Global 8000', kmh:980},
+  {id:'g550', name:'Gulfstream G550', kmh:850},
+  {id:'b787', name:'Boeing 787-9', kmh:900},
+  {id:'pc12', name:'Pilatus PC-12', kmh:530},
+];
+const km = n => Math.round(n).toLocaleString('en-GB') + ' km';
+const clock = s => { s = Math.max(0, Math.round(s)); const m = Math.floor(s / 60); return (m >= 60 ? Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
+const span = m => m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '') : m + ' min';
+
+// 1. hero: one plane at a time, a 50 minute flight counting down for real
+const hangar = $('#hangar'), fleet = $('#fleet'), TURN = 7000;
+let up = -1, turnTimer, heroStart = performance.now();
+FLEET.forEach((p, i) => {
+  const img = new Image(); img.src = 'img/plane-' + p.id + '.png'; img.alt = ''; hangar.append(img);
+  const b = document.createElement('button'); b.role = 'tab'; b.innerHTML = p.name + '<i></i>'; b.onclick = () => show(i); fleet.append(b);
+});
+fleet.style.setProperty('--turn', TURN + 'ms');
+function show(i) {
+  const imgs = hangar.children, tabs = fleet.children;
+  if (up >= 0) { imgs[up].className = 'off'; tabs[up].className = ''; const old = imgs[up]; setTimeout(() => { if (!old.classList.contains('on')) old.className = ''; }, 1400); }
+  up = i; imgs[i].className = 'on'; tabs[i].className = 'on'; tabs[i].setAttribute('aria-selected', 'true');
+  heroStart = performance.now();
+  clearTimeout(turnTimer);
+  if (!still) turnTimer = setTimeout(() => show((up + 1) % FLEET.length), TURN);
+}
+show(0);
+setInterval(() => {
+  const gone = (performance.now() - heroStart) / 1000, left = 50 * 60 - gone, p = FLEET[up];
+  $('#hudTime').textContent = clock(left);
+  $('#hudKm').textContent = p.name + ' · ' + km(p.kmh * left / 3600) + ' to go';
+}, 250);
+
+// 2. the sentence lights up word by word with the scroll
+const sentence = $('#sentence'), words = sentence.textContent.split(' ');
+sentence.innerHTML = words.map(w => '<span>' + w + '</span>').join(' ');
+const spans = [...sentence.children], sayBox = $('#say');
+function light() {
+  const r = sayBox.getBoundingClientRect(), t = Math.max(0, Math.min(1, (innerHeight * .45 - r.top) / (r.height - innerHeight * .75)));
+  const n = Math.round(t * spans.length * 1.1);
+  spans.forEach((s, i) => s.classList.toggle('lit', i < n));
+}
+addEventListener('scroll', light, {passive: true}); light();
+
+// The five real screens play by themselves in the order a flight happens, like a short film of the app.
+const STEPS = [
+  ['Departures', 'Your calendar’s focus blocks show up as flights.'],
+  ['Destination', 'Minutes and a plane decide how far you can go.'],
+  ['Boarding', 'A boarding pass prints. Tear it off.'],
+  ['Flight', 'You work. The plane flies. Time left, distance to go.'],
+  ['Landing', 'Wheels down when the time is up, in a new city.'],
+];
+const shots = [...$('#screens').children], steps = $('#steps'), STEP = 5000; let at = 0, auto;
+steps.style.setProperty('--step', STEP + 'ms');
+STEPS.forEach((s, i) => { const b = document.createElement('button'); b.setAttribute('aria-label', s[0]); b.innerHTML = '<i></i>'; b.onclick = () => screen(i); steps.append(b); });
+function screen(i) {
+  at = i; shots.forEach((s, j) => s.classList.toggle('on', j === i));
+  [...steps.children].forEach((b, j) => b.className = j < i ? 'past' : j === i ? 'on' : '');
+  $('#capT').textContent = STEPS[i][0]; $('#capS').textContent = STEPS[i][1];
+  clearTimeout(auto); if (!still) auto = setTimeout(() => screen((at + 1) % STEPS.length), STEP);
+}
+screen(0);
+let liveAt = performance.now();
+setInterval(() => { const left = 38 * 60 + 12 - (performance.now() - liveAt) / 1000 % 600; $('#liveT').textContent = clock(left); $('#liveK').textContent = km(980 * left / 3600) + ' to Porto'; }, 250);
+
+// things rise in as they arrive; the logbook numbers count up once
+const seen = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  e.target.classList.add('seen'); seen.unobserve(e.target);
+  e.target.querySelectorAll('[data-to]').forEach(n => {
+    const to = +n.dataset.to, began = performance.now(), took = still ? 1 : 1400;
+    (function up(now) {
+      const u = Math.min(1, (now - began) / took), v = Math.round(to * (1 - Math.pow(1 - u, 3)));
+      n.textContent = n.dataset.time ? span(v) : v.toLocaleString('en-GB') + (n.dataset.unit || '');
+      if (u < 1) requestAnimationFrame(up);
+    })(began);
+  });
+}), {threshold: .2});
+document.querySelectorAll('.in').forEach(el => seen.observe(el));
+</script>
+</body>
+</html>

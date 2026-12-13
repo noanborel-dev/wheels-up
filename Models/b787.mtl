@@ -1,0 +1,61 @@
+newmtl m0
+Kd 1.000 1.000 1.000
+map_Kd BOE.png
+
+newmtl m1
+Kd 1.000 1.000 1.000
+map_Kd BOE.png
+
+newmtl m2
+Kd 1.000 1.000 1.000
+
+newmtl m3
+Kd 1.000 1.000 1.000
+map_Kd BOE.png
+
+newmtl m4
+Kd 1.000 1.000 1.000
+map_Kd BOE.png
+
+newmtl m5
+Kd 1.000 1.000 1.000
+map_Kd landing-gears.png
+
+newmtl m6
+Kd 1.000 1.000 1.000
+map_Kd wings.png
+
+newmtl m7
+Kd 1.000 1.000 1.000
+
+newmtl m8
+Kd 0.533 0.533 0.533
+
+newmtl m9
+Kd 0.533 0.533 0.533
+
+newmtl m10
+Kd 1.000 1.000 1.000
+map_Kd wings.png
+
+newmtl m11
+Kd 0.275 0.313 0.261
+
+newmtl m12
+Kd 1.000 1.000 1.000
+map_Kd wings.png
+
+newmtl m13
+Kd 0.420 0.420 0.420
+
+newmtl m14
+Kd 1.000 1.000 1.000
+map_Kd BOE.png
+
+newmtl m15
+Kd 1.000 1.000 1.000
+
+newmtl m16
+Kd 1.000 1.000 1.000
+map_Kd wings.png
+
